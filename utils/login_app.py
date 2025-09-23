@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import messagebox
 import hashlib
+from utils import saveJson
 
 class LoginApp:
     def __init__(self, root):
@@ -8,17 +9,15 @@ class LoginApp:
         self.root.title("Sistema de Login")
         self.root.geometry("400x300")
         self.root.configure(bg='#f0f0f0')
-        
-        # Base de datos simulada (usuario: contraseña_hasheada)
-        self.users = {
-            'admin': 'pass-hash'
-        }
-        
+
+        # Cargar usuarios desde JSON
+        self.users = saveJson.cargar_diccionario("users-db.json")
+
         self.create_widgets()
     
     def hash_password(self, password):
         """Hashea la contraseña usando SHA-256"""
-        return 'pass-hash'
+        return hashlib.sha256(password.encode()).hexdigest()
     
     def create_widgets(self):
         # Frame principal
@@ -125,7 +124,24 @@ class LoginApp:
 
         
     def signin(self):
-        return print("usuario registrado")
+        username = self.user_entry.get().strip()
+        password = self.pass_entry.get().strip()
+
+        if not username or not password:
+            messagebox.showerror("Error", "Debe ingresar usuario y contraseña")
+            return
+
+        # Aqui hasheamos la contraseña
+        hashed_password = self.hash_password(password)
+
+        # Y despues la guardamos en el diccionario ya hasheada 
+        self.users[username] = hashed_password
+
+        # Aqui llamamos a saveJson para actualizar el archivo JSON
+        saveJson.guardar_diccionario(self.users, "users-db.json")
+
+        messagebox.showinfo("Registro", f"Usuario {username} registrado con éxito")
+        self.clear_fields()
     
     def login(self):
         """Verifica las credenciales del usuario"""
@@ -137,7 +153,6 @@ class LoginApp:
             return
         
         # Verificar usuario y contraseña
-        # userJson = getUsersDB
         if username in self.users:
             hashed_password = self.hash_password(password)
             if self.users[username] == hashed_password:
@@ -199,7 +214,7 @@ def main():
     screen_height = root.winfo_screenheight()
     x = (screen_width - window_width) // 2
     y = (screen_height - window_height) // 2
-    
+    root.geometry(f'{window_width}x{window_height}+{x}+{y}')
     
     # Iniciar aplicación
     app = LoginApp(root)
@@ -207,3 +222,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# Pedro Alejandro Chavez Rivero, ITS 3"A"
